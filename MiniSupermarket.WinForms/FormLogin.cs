@@ -51,7 +51,10 @@ namespace MiniSupermarket.WinForms
                     FormMain mainForm = new FormMain();
                     this.Hide();
                     mainForm.ShowDialog();
-                    this.Close(); // Đóng hẳn ứng dụng khi form chính tắt
+                    txtPass.Clear();
+                    txtUser.Clear();
+                    this.Show();
+                    txtUser.Focus();
                 }
                 else
                 {

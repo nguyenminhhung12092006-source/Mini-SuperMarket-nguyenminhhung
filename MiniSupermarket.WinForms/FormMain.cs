@@ -17,5 +17,21 @@ namespace MiniSupermarket.WinForms
         {
             new FormCustomerManagement().Show();
         }
+
+        private void btnLogout_Click(object? sender, EventArgs e)
+        {
+            SessionManager.JwtToken = string.Empty;
+            SessionManager.CurrentRole = string.Empty;
+
+            foreach (Form form in Application.OpenForms
+                .Cast<Form>()
+                .Where(form => form != this && form is not FormLogin)
+                .ToList())
+            {
+                form.Close();
+            }
+
+            Close();
+        }
     }
 }
