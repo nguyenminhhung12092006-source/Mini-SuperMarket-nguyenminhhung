@@ -15,6 +15,7 @@ namespace MiniSupermarket.WinForms
         {
             this.btnCategories = new System.Windows.Forms.Button();
             this.btnCustomers = new System.Windows.Forms.Button();
+            this.btnLogout = new System.Windows.Forms.Button();
             this.SuspendLayout();
             // btnCategories
             this.btnCategories.Location = new System.Drawing.Point(50, 30);
@@ -32,12 +33,21 @@ namespace MiniSupermarket.WinForms
             this.btnCustomers.Text = "Quản lý Khách hàng (Customers)";
             this.btnCustomers.UseVisualStyleBackColor = true;
             this.btnCustomers.Click += new System.EventHandler(this.btnCustomers_Click);
+            // btnLogout
+            this.btnLogout.Location = new System.Drawing.Point(50, 150);
+            this.btnLogout.Name = "btnLogout";
+            this.btnLogout.Size = new System.Drawing.Size(260, 40);
+            this.btnLogout.TabIndex = 2;
+            this.btnLogout.Text = "Đăng xuất";
+            this.btnLogout.UseVisualStyleBackColor = true;
+            this.btnLogout.Click += new System.EventHandler(this.btnLogout_Click);
             // FormMain
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(360, 170);
+            this.ClientSize = new System.Drawing.Size(360, 220);
             this.Controls.Add(this.btnCategories);
             this.Controls.Add(this.btnCustomers);
+            this.Controls.Add(this.btnLogout);
             this.Name = "FormMain";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "MiniSupermarket - Menu chính";
@@ -47,5 +57,6 @@ namespace MiniSupermarket.WinForms
 
         private System.Windows.Forms.Button btnCategories;
         private System.Windows.Forms.Button btnCustomers;
+        private System.Windows.Forms.Button btnLogout;
     }
 }

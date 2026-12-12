@@ -6,6 +6,7 @@ static class Program
     static void Main()
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new FormMain()); // Form menu mở 2 phân hệ: Nhóm hàng & Khách hàng
+        // Form khởi chạy đầu tiên là FormLogin (đăng nhập xong mới vào FormMain)
+        Application.Run(new FormLogin());
     }
 }
