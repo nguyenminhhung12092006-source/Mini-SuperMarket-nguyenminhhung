@@ -147,3 +147,7 @@ SELECT * FROM dbo.__EFMigrationsHistory; -- 3 migration
 5. Với Token cashier: `POST /api/customers` có `phoneNumber = "12345"` hoặc `rewardPoints = -10` -> **400 BadRequest**; `DELETE /api/customers/1` -> **403**. Với Token admin -> **204 NoContent**.
 
 > API chạy tại `https://localhost:7123` (cấu hình trong `Properties/launchSettings.json`). Nếu đổi port, sửa `BaseAddress` trong `SessionManager.cs`, `FormLogin.cs`, `FormCategoryManagement.cs` và `FormCustomerManagement.cs` cho khớp.
+## 👨‍💻 6. Tác giả
+* **Họ tên sinh viên:** nguyenminhhung
+* **Mã sinh viên:** 2124110187
+* **Lớp học phần:** CCQ2411F
