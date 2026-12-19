@@ -1,12 +1,13 @@
-namespace MiniSupermarket.WinForms;
-
-static class Program
+﻿namespace MiniSupermarket.WinForms
 {
-    [STAThread]
-    static void Main()
+    internal static class Program
     {
-        ApplicationConfiguration.Initialize();
-        // Form khởi chạy đầu tiên là FormLogin (đăng nhập xong mới vào FormMain)
-        Application.Run(new FormLogin());
+        [STAThread]
+        static void Main()
+        {
+            ApplicationConfiguration.Initialize();
+            // Form khởi chạy đầu tiên là FormLogin (đăng nhập xong mới vào FormMain)
+            Application.Run(new FormLogin());
+        }
     }
 }

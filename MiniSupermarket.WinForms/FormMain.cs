@@ -1,37 +1,46 @@
-namespace MiniSupermarket.WinForms
+﻿namespace MiniSupermarket.WinForms
 {
+    // Form chính: mở các phân hệ quản lý của hệ thống
     public partial class FormMain : Form
     {
         public FormMain()
         {
             InitializeComponent();
-            this.Text += $" - Quyền hiện tại: {SessionManager.CurrentRole}";
+            // Hiển thị vai trò đang đăng nhập trên tiêu đề
+            this.Text += $" - Quyền: {SessionManager.CurrentRole}";
         }
 
-        private void btnCategories_Click(object? sender, EventArgs e)
+        private void btnCategories_Click(object sender, EventArgs e)
         {
             new FormCategoryManagement().Show();
         }
 
-        private void btnCustomers_Click(object? sender, EventArgs e)
+        private void btnCustomers_Click(object sender, EventArgs e)
         {
             new FormCustomerManagement().Show();
         }
 
-        private void btnLogout_Click(object? sender, EventArgs e)
+        // Đăng xuất: xóa phiên làm việc, đóng các form quản lý đang mở và quay về màn hình đăng nhập
+        private void btnLogout_Click(object sender, EventArgs e)
         {
-            SessionManager.JwtToken = string.Empty;
-            SessionManager.CurrentRole = string.Empty;
+            var confirm = MessageBox.Show("Bạn có chắc chắn muốn đăng xuất?", "Xác nhận đăng xuất",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (confirm != DialogResult.Yes) return;
 
-            foreach (Form form in Application.OpenForms
-                .Cast<Form>()
-                .Where(form => form != this && form is not FormLogin)
-                .ToList())
+            // Đóng các form quản lý đang mở để không còn thao tác bằng Token cũ
+            var openedForms = Application.OpenForms.Cast<Form>()
+                .Where(f => f is FormCategoryManagement || f is FormCustomerManagement)
+                .ToList();
+            foreach (var f in openedForms)
             {
-                form.Close();
+                f.Close();
             }
 
-            Close();
+            // Xóa Token và Role của phiên hiện tại
+            SessionManager.Clear();
+
+            // Retry = "đăng xuất" -> FormLogin sẽ hiện lại thay vì thoát ứng dụng
+            this.DialogResult = DialogResult.Retry;
         }
     }
 }

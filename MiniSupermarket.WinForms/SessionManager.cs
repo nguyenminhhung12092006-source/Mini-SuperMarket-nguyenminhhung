@@ -1,3 +1,4 @@
+﻿using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -12,6 +13,13 @@ namespace MiniSupermarket.WinForms
 
         // Lưu trữ vai trò người dùng (Admin / Cashier) để phân quyền giao diện
         public static string CurrentRole { get; set; } = string.Empty;
+
+        // Đăng xuất: xóa Token và Role khỏi phiên làm việc
+        public static void Clear()
+        {
+            JwtToken = string.Empty;
+            CurrentRole = string.Empty;
+        }
     }
 
     // Lớp dịch vụ hỗ trợ gọi API đăng nhập và gọi dữ liệu có gắn kèm Bearer Token
@@ -49,22 +57,27 @@ namespace MiniSupermarket.WinForms
             {
                 return await response.Content.ReadAsStringAsync();
             }
-            else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
             {
                 throw new Exception("Phiên làm việc hết hạn hoặc chưa đăng nhập!");
             }
+
             throw new Exception("Lỗi khi gọi dữ liệu từ Server.");
         }
+    }
 
-        // Hàm tiện ích: đọc thông báo lỗi từ phản hồi của API (401 / 403 / 400 Validation...)
-        public static async Task<string> ReadErrorAsync(HttpResponseMessage response)
+    // Lớp phụ trợ: đọc thông báo lỗi (401, 403, 400 validation, 409...) từ phản hồi của API để hiển thị cho người dùng
+    public static class ApiErrorHelper
+    {
+        public static async Task<string> DescribeAsync(HttpResponseMessage response, string defaultMessage)
         {
-            switch (response.StatusCode)
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
             {
-                case System.Net.HttpStatusCode.Unauthorized:
-                    return "Phiên làm việc hết hạn hoặc chưa đăng nhập!";
-                case System.Net.HttpStatusCode.Forbidden:
-                    return "Bạn không có quyền thực hiện thao tác này!";
+                return "Phiên làm việc hết hạn hoặc chưa đăng nhập! (401)";
+            }
+            if (response.StatusCode == HttpStatusCode.Forbidden)
+            {
+                return "Bạn không có quyền thực hiện thao tác này! (403)";
             }
 
             try
@@ -73,25 +86,37 @@ namespace MiniSupermarket.WinForms
                 using var doc = JsonDocument.Parse(json);
                 var root = doc.RootElement;
 
-                // 400 BadRequest do Data Annotations: { "errors": { "PhoneNumber": ["..."] } }
-                if (root.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Object)
+                if (root.ValueKind == JsonValueKind.Object)
                 {
-                    var messages = errors.EnumerateObject()
-                        .SelectMany(p => p.Value.EnumerateArray().Select(v => v.GetString()));
-                    return string.Join(Environment.NewLine, messages);
-                }
+                    // Lỗi Data Annotations (400 BadRequest): { "errors": { "PhoneNumber": [ "..." ] } }
+                    if (root.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Object)
+                    {
+                        var messages = new List<string>();
+                        foreach (var prop in errors.EnumerateObject())
+                        {
+                            if (prop.Value.ValueKind != JsonValueKind.Array) continue;
+                            foreach (var m in prop.Value.EnumerateArray())
+                            {
+                                var text = m.GetString();
+                                if (!string.IsNullOrWhiteSpace(text)) messages.Add("- " + text);
+                            }
+                        }
+                        if (messages.Count > 0) return string.Join(Environment.NewLine, messages);
+                    }
 
-                // Lỗi tự định nghĩa: { "message": "..." }
-                if (root.TryGetProperty("message", out var msg))
-                {
-                    return msg.GetString() ?? "Thao tác thất bại!";
+                    // Lỗi nghiệp vụ dạng { "message": "..." } (400, 404, 409...)
+                    if (root.TryGetProperty("message", out var msg) && msg.ValueKind == JsonValueKind.String)
+                    {
+                        return msg.GetString() ?? defaultMessage;
+                    }
                 }
             }
             catch
             {
-                // Bỏ qua nếu phản hồi không phải JSON
+                // Nội dung phản hồi không phải JSON -> dùng thông báo mặc định
             }
-            return "Thao tác thất bại! (Mã lỗi " + (int)response.StatusCode + ")";
+
+            return defaultMessage;
         }
     }
 }

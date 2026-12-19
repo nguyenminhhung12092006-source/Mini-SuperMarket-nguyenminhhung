@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace MiniSupermarket.WinForms
@@ -17,7 +17,7 @@ namespace MiniSupermarket.WinForms
         }
 
         // Sự kiện khi người dùng bấm nút Đăng nhập
-        private async void btnLogin_Click(object? sender, EventArgs e)
+        private async void btnLogin_Click(object sender, EventArgs e)
         {
             string username = txtUser.Text.Trim();
             string password = txtPass.Text.Trim();
@@ -47,14 +47,26 @@ namespace MiniSupermarket.WinForms
 
                     MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                    // Mở Form chính (menu Nhóm hàng & Khách hàng) và ẩn Form đăng nhập đi
-                    FormMain mainForm = new FormMain();
+                    // Mở Form chính (từ đó vào Quản lý Nhóm hàng / Khách hàng) và ẩn Form đăng nhập đi
                     this.Hide();
-                    mainForm.ShowDialog();
-                    txtPass.Clear();
-                    txtUser.Clear();
-                    this.Show();
-                    txtUser.Focus();
+                    DialogResult result;
+                    using (var mainForm = new FormMain())
+                    {
+                        result = mainForm.ShowDialog();
+                    }
+
+                    if (result == DialogResult.Retry)
+                    {
+                        // Người dùng bấm Đăng xuất: xóa dữ liệu cũ và hiện lại màn hình đăng nhập
+                        txtUser.Clear();
+                        txtPass.Clear();
+                        txtUser.Focus();
+                        this.Show();
+                    }
+                    else
+                    {
+                        this.Close(); // Đóng hẳn ứng dụng khi tắt form chính bằng nút X
+                    }
                 }
                 else
                 {

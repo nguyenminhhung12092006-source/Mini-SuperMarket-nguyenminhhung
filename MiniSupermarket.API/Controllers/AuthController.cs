@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -42,10 +42,8 @@ namespace MiniSupermarket.API.Controllers
         {
             var tokenHandler = new JwtSecurityTokenHandler();
 
-            // Lấy khóa bí mật từ cấu hình JwtSettings:Secret.
-            var jwtSecret = _configuration["JwtSettings:Secret"]
-                ?? throw new InvalidOperationException("Set the JwtSettings:Secret configuration value before starting the API.");
-            var key = Encoding.ASCII.GetBytes(jwtSecret);
+            // Lấy khóa bí mật từ appsettings.json (hoặc dùng khóa mặc định nếu chưa cấu hình)
+            var key = Encoding.ASCII.GetBytes(_configuration["JwtSettings:Secret"] ?? "SupermarketSecretKeyDoAnMonHoc2026SecureString!!");
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
